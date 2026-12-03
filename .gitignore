@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env.local
+apps/api/media/*
+!apps/api/media/.gitkeep
+*.log
+.DS_Store

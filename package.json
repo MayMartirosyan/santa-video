@@ -1,0 +1,22 @@
+{
+  "name": "santa-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Персональные видео-поздравления от Деда Мороза: лендинг (Next.js) + API (Express) + PostgreSQL",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c red,cyan \"npm run dev -w @santa/api\" \"npm run dev -w @santa/web\"",
+    "dev:api": "npm run dev -w @santa/api",
+    "dev:web": "npm run dev -w @santa/web",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "npm run migrate -w @santa/api",
+    "build": "npm run build -w @santa/web",
+    "start": "concurrently -n api,web \"npm run start -w @santa/api\" \"npm run start -w @santa/web\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
