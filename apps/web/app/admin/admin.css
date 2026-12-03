@@ -22,7 +22,7 @@ h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
 .brand { display: flex; align-items: center; font-size: 18px; }
 .brand b { font-weight: 800; }
 .brand em { margin-left: 10px; font-style: normal; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: 3px 8px; border-radius: 6px; background: var(--red); }
-.brand__dot { margin-right: 8px; width: 12px; height: 12px; border-radius: 50%; background: conic-gradient(#ff4d55, #ffcf7a, #6ef2c8, #8fc8ff, #ff4d55); }
+.brand__mark { margin-right: 10px; border-radius: 8px; flex-shrink: 0; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); font-size: 14px; font-weight: 600; transition: background .2s, transform .2s; white-space: nowrap; }
 .btn:hover { background: #22222d; }

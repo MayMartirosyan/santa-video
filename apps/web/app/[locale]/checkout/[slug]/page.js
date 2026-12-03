@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getOrder } from '@/lib/api';
 import MockCheckout from './MockCheckout';
+import LogoMark from '@/components/LogoMark';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,7 @@ export default async function CheckoutPage({ params }) {
   return (
     <main className="simple-page">
       <div className="simple-page__bar container">
-        <Link href={`/${locale}`} className="logo"><span className="logo__dot" />Santa<b>Video</b></Link>
+        <Link href={`/${locale}`} className="logo"><LogoMark />Santa<b>Video</b></Link>
       </div>
       <div className="container simple-page__inner">
         <MockCheckout order={order} />

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ScrollLink } from './SmoothScroll';
 import LangSwitcher from './LangSwitcher';
+import LogoMark from './LogoMark';
 import { useI18n } from '@/i18n/I18nProvider';
 
 export default function Header() {
@@ -30,7 +31,7 @@ export default function Header() {
     <header className={`header ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
       <div className="header__pill">
         <Link href={`/${locale}`} className="logo" onClick={() => setOpen(false)}>
-          <span className="logo__dot" />
+          <LogoMark />
           Santa<b>Video</b>
         </Link>
         <nav className="nav" onClick={() => setOpen(false)}>

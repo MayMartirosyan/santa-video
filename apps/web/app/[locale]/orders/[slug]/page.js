@@ -4,6 +4,7 @@ import { getOrder } from '@/lib/api';
 import { getDictionary } from '@/i18n';
 import { fmt } from '@/i18n/config';
 import Snow from '@/components/Snow';
+import LogoMark from '@/components/LogoMark';
 import LangSwitcher from '@/components/LangSwitcher';
 import OrderStatus from './OrderStatus';
 
@@ -37,7 +38,7 @@ export default async function OrderPage({ params }) {
     <main className="simple-page">
       <Snow density={90} className="snow snow--fixed" />
       <div className="simple-page__bar container">
-        <Link href={`/${locale}`} className="logo"><span className="logo__dot" />Santa<b>Video</b></Link>
+        <Link href={`/${locale}`} className="logo"><LogoMark />Santa<b>Video</b></Link>
         <LangSwitcher />
       </div>
       <div className="container simple-page__inner">

@@ -6,6 +6,7 @@ import {
   FiSearch, FiDollarSign, FiZap, FiMessageSquare, FiFilm,
 } from 'react-icons/fi';
 import { PLAN_IDS, formatPrice } from '@santa/shared/plans';
+import LogoMark from '../LogoMark';
 
 const TOKEN_KEY = 'santa_admin_token';
 
@@ -79,7 +80,7 @@ function Login({ onLogin }) {
   return (
     <div className="login">
       <form className="card login__card" onSubmit={submit}>
-        <div className="brand"><span className="brand__dot" />Santa<b>Video</b> <em>admin</em></div>
+        <div className="brand"><LogoMark size={28} className="brand__mark" />Santa<b>Video</b> <em>admin</em></div>
         <label className="field">
           <span>Пароль</span>
           <input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="ADMIN_PASSWORD из .env" />
@@ -301,7 +302,7 @@ function Dashboard({ token, onLogout }) {
   return (
     <div className="admin">
       <header className="topbar">
-        <div className="brand"><span className="brand__dot" />Santa<b>Video</b> <em>admin</em></div>
+        <div className="brand"><LogoMark size={28} className="brand__mark" />Santa<b>Video</b> <em>admin</em></div>
         <nav className="tabs">
           <button className={tab === 'orders' ? 'is-active' : ''} onClick={() => setTab('orders')}><FiFilm /> Заказы</button>
           <button className={tab === 'feedback' ? 'is-active' : ''} onClick={() => setTab('feedback')}><FiMessageSquare /> Обратная связь</button>

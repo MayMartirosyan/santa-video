@@ -392,17 +392,15 @@ h3 {
 .logo b {
   font-weight: 800;
 }
-.logo__dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: conic-gradient(var(--red), var(--gold), var(--mint), var(--ice), var(--red));
-  box-shadow: 0 0 18px rgba(255, 77, 85, 0.7);
+.logo__mark {
+  flex-shrink: 0;
   margin-right: 10px;
-  animation: spin 6s linear infinite;
+  border-radius: 9px;
+  box-shadow: 0 6px 20px -6px rgba(255, 77, 85, 0.7);
+  transition: transform 0.6s var(--ease);
 }
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.logo:hover .logo__mark {
+  transform: rotate(60deg) scale(1.06);
 }
 .nav {
   display: flex;
