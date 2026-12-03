@@ -19,6 +19,34 @@ function run(args) {
   });
 }
 
+// Тексты титров на языке заказа
+const TEXTS = {
+  ru: {
+    hello: (n) => `${n}, привет!`,
+    proud: (a) => `Я знаю: ${a}. Я тобой горжусь!`,
+    proudDefault: 'Я весь год смотрел, как ты стараешься. Ты молодец!',
+    wish: (w) => `Твоё желание «${w}» я записал!`,
+    wishDefault: 'С Новым годом!',
+    sign: 'Твой Дед Мороз',
+  },
+  hy: {
+    hello: (n) => `Բարև, ${n}!`,
+    proud: (a) => `Ես գիտեմ՝ ${a}։ Ես հպարտ եմ քեզնով!`,
+    proudDefault: 'Ամբողջ տարի տեսնում էի, թե ինչպես ես ջանում։ Ապրե՛ս!',
+    wish: (w) => `Քո «${w}» երազանքը ես գրի եմ առել!`,
+    wishDefault: 'Շնորհավոր Նոր տարի!',
+    sign: 'Քո Ձմեռ պապը',
+  },
+  en: {
+    hello: (n) => `Hi, ${n}!`,
+    proud: (a) => `I know: ${a}. I'm so proud of you!`,
+    proudDefault: "I watched you try so hard all year. Well done!",
+    wish: (w) => `I've written down your wish: “${w}”!`,
+    wishDefault: 'Merry Christmas and Happy New Year!',
+    sign: 'Love, Santa',
+  },
+};
+
 /** Разбивает длинный текст на строки для drawtext */
 function wrap(text, max = 34) {
   const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
@@ -74,19 +102,12 @@ export async function generateVideo(order, outDir) {
     return parts.join(',');
   };
 
+  const T = TEXTS[order.locale] || TEXTS.ru;
   const titles = [
-    await block(`${order.child_name}, привет!`, 0.5, 5, 76),
+    await block(T.hello(order.child_name), 0.5, 5, 76),
+    await block(wrap(order.achievements ? T.proud(order.achievements) : T.proudDefault), 5, 10, 46),
     await block(
-      wrap(
-        order.achievements
-          ? `Я знаю: ${order.achievements}. Я тобой горжусь!`
-          : 'Я весь год смотрел, как ты стараешься. Ты молодец!'
-      ),
-      5, 10, 46
-    ),
-    await block(
-      wrap(order.wishes ? `Твоё желание «${order.wishes}» я записал!` : 'С Новым годом!') +
-        '\n\nТвой Дед Мороз',
+      wrap(order.wishes ? T.wish(order.wishes) : T.wishDefault) + '\n\n' + T.sign,
       10, duration, 48
     ),
   ].join(',');

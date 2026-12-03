@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./slug": "./slug.js"
+    "./slug": "./slug.js",
+    "./plans": "./plans.js"
   }
 }

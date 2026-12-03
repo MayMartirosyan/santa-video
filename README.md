@@ -1,14 +1,15 @@
 # 🎅 SantaVideo — видео-поздравления от Деда Мороза
 
-Монорепо (npm workspaces):
+Монорепо (npm workspaces): лендинг на **3 языках** (հայերեն / русский / English), оплата,
+автоматическая генерация видео и админка.
 
 ```
 santa-video/
 ├─ apps/
-│  ├─ web/        Next.js 15 (App Router) — лендинг + страницы /orders/[slug]
+│  ├─ web/        Next.js 15 — сайт /hy /ru /en, страницы заказов, оплата, админка /admin
 │  └─ api/        Express + PostgreSQL + воркер генерации видео (ffmpeg)
 ├─ packages/
-│  └─ shared/     общий код (транслитерация имени → slug)
+│  └─ shared/     общий код: транслитерация имени → slug, тарифы и цены
 └─ docker-compose.yml   PostgreSQL 16
 ```
 
@@ -18,69 +19,124 @@ santa-video/
 
 ```bash
 npm install
-cp apps/api/.env.example apps/api/.env
+cp apps/api/.env.example apps/api/.env          # тут пароль админки и способ оплаты
 cp apps/web/.env.example apps/web/.env.local
 
-npm run db:up        # поднять Postgres в Docker
-npm run db:migrate   # создать таблицы
+npm run db:up        # Postgres в Docker
+npm run db:migrate   # таблицы (миграции 001 и 002)
 npm run dev          # API :4000 + сайт :3000
 ```
 
-Откройте http://localhost:3000, заполните форму → вас перекинет на
-`/orders/arsen-from-santa`. Через несколько секунд воркер соберёт ролик и страница сама покажет плеер.
+- Сайт: http://localhost:3000 → перекинет на `/ru`, `/hy` или `/en` (по языку браузера)
+- Админка: http://localhost:3000/admin — пароль `ADMIN_PASSWORD` из `apps/api/.env` (по умолчанию `change-me`)
 
-## Как это устроено
+---
+
+## Как работает система
+
+Есть **два способа** получить видео — оба кончаются одной и той же страницей `/orders/<имя>-from-santa`.
+
+### 1. Клиент сам — после оплаты (автоматически)
 
 ```
-Форма на лендинге ──POST /api/orders──▶ Express ──INSERT──▶ orders (status=pending)
-                                                              │
-                         воркер (FOR UPDATE SKIP LOCKED) ◀────┘
-                                    │ ffmpeg: титры с именем, достижениями, желанием
-                                    ▼
-                       apps/api/media/<slug>/video.mp4 + poster.jpg  → status=ready
-                                    │
-/orders/<slug> (Next) ── опрос GET /api/orders/<slug> каждые 3 с ──▶ показывает видео
+ Лендинг                 API                         Воркер                    Страница заказа
+ ───────                 ───                         ──────                    ───────────────
+ форма заказа ──POST /api/orders──▶ заказ: awaiting_payment
+                         ◀── checkoutUrl
+ оплата (mock / Stripe) ──────────▶ markPaid() ──▶ status: pending
+                                                    │
+                                     каждые 4 с ◀───┘ берёт заказ из очереди
+                                                    ffmpeg собирает видео
+                                                    status: ready ─────────▶ /hy/orders/arsen-from-santa
+                                                                              (страница сама опрашивает
+                                                                               API и показывает плеер)
 ```
 
-- **Slug**: имя транслитерируется (русский, армянский, латиница) → `arsen-from-santa`,
-  при совпадении — `arsen-from-santa-2`. Логика лежит в `packages/shared/slug.js` и используется
-  и сервером, и формой (превью ссылки).
-- **Очередь** — прямо в PostgreSQL, без Redis. Можно запустить несколько API-инстансов:
-  `FOR UPDATE SKIP LOCKED` не даст обработать заказ дважды. Чтобы вынести воркер отдельно,
-  запустите API с `DISABLE_WORKER=1`, а воркер — отдельным процессом.
-- **Видео**: положите свой ролик с Дедом Морозом в `apps/api/assets/template.mp4` —
-  титры наложатся на него. Без шаблона ffmpeg рисует ночное небо со снегом.
-  Чтобы подключить AI-аватар/озвучку имени (HeyGen, D-ID, ElevenLabs и т.п.), замените
-  `generateVideo()` в `apps/api/src/services/videoGenerator.js` — остальной код менять не нужно.
-- **Публичная страница** не показывает e-mail и данные родителя — только имя и видео.
+Статусы заказа: `awaiting_payment → pending → processing → ready` (или `failed`).
+
+### 2. Вы — из админки в один клик
+
+`/admin` → блок **«Видео в один клик»** → имя ребёнка, язык, (по желанию) достижения и желание →
+**«Сделать видео»**. Заказ создаётся сразу оплаченным, воркер начинает генерацию, в таблице
+статус меняется в реальном времени. Дальше — кнопка «копировать ссылку» и отправляете родителям.
+
+В таблице заказов для каждой строки есть:
+
+| Кнопка | Что делает |
+|---|---|
+| 💲 | Отметить оплаченным вручную (оплатили переводом) → видео уходит в очередь |
+| ▶ / ⟳ | Сгенерировать сейчас / перегенерировать (например, после смены шаблона) |
+| ↗ | Открыть страницу заказа |
+| ⧉ | Скопировать ссылку |
+| 🗑 | Удалить заказ вместе с видео |
+
+Вкладка **«Обратная связь»** — сообщения из формы контактов на сайте.
+
+---
+
+## Оплата
+
+Переключается в `apps/api/.env` → `PAYMENT_PROVIDER`:
+
+| Значение | Как работает |
+|---|---|
+| `mock` *(по умолчанию)* | Тестовая страница оплаты на сайте, кнопка «Оплатить» — деньги не списываются. Для разработки. |
+| `stripe` | Stripe Checkout. Нужны `STRIPE_SECRET_KEY` и `STRIPE_WEBHOOK_SECRET`; вебхук: `POST https://ваш-api/api/payments/stripe/webhook`, событие `checkout.session.completed`. |
+| `none` | Без оплаты: заказ с сайта сразу уходит на генерацию. |
+
+**Армянские эквайринги** (Ameriabank vPOS, Idram, Telcell, ArCa) подключаются по той же схеме в
+`apps/api/src/services/payments.js`: `createCheckout()` возвращает ссылку на оплату,
+вебхук/колбэк банка вызывает `markPaid(slug, paymentId)` — всё остальное уже работает.
+
+Сумма всегда берётся на сервере из `packages/shared/plans.js` (клиент не может подменить цену).
+Валюта зависит от языка видео: `hy → AMD`, `ru → RUB`, `en → USD`.
+
+---
+
+## Языки
+
+- Тексты сайта: `apps/web/i18n/dictionaries/{hy,ru,en}.js` — структура у всех трёх одинаковая.
+- Адреса: `/hy`, `/ru`, `/en`. `middleware.js` выбирает язык по cookie → языку браузера → `ru`.
+  Старые ссылки вида `/orders/arsen-from-santa` тоже работают — middleware добавит язык.
+- Язык **видео** выбирается в форме заказа отдельно от языка сайта; титры в ролике —
+  `TEXTS` в `apps/api/src/services/videoGenerator.js`.
+- Шрифты: Unbounded + Manrope (латиница/кириллица) и Noto Sans Armenian для армянских букв.
+
+## Видео
+
+Положите свой ролик с Дедом Морозом в `apps/api/assets/template.mp4` — титры с именем
+наложатся на него. Без шаблона ffmpeg рисует ночное небо со снегом.
+Чтобы подключить AI-аватар/озвучку имени (HeyGen, D-ID, ElevenLabs…), замените
+`generateVideo()` — остальной код менять не нужно.
 
 ## API
 
 | Метод | Путь | Описание |
 |---|---|---|
-| `POST` | `/api/orders` | `{ childName, childAge?, achievements?, wishes?, parentName, email, plan }` → `{ slug, status, … }` |
-| `GET` | `/api/orders/:slug` | статус заказа и ссылки на видео/постер |
-| `POST` | `/api/feedback` | `{ name, email, message }` — форма обратной связи |
-| `GET` | `/api/health` | проверка API и БД |
-| `GET` | `/media/:slug/video.mp4` | готовый ролик |
+| `POST` | `/api/orders` | `{ childName, childAge?, achievements?, wishes?, parentName, email, plan, locale }` → `{ slug, checkoutUrl, … }` |
+| `GET` | `/api/orders/:slug` | публичный статус заказа |
+| `POST` | `/api/orders/:slug/checkout` | новая ссылка на оплату |
+| `POST` | `/api/payments/mock/:slug/confirm` | тестовая оплата (только `mock`) |
+| `POST` | `/api/payments/stripe/webhook` | вебхук Stripe |
+| `POST` | `/api/feedback` | форма обратной связи |
+| `POST` | `/api/admin/login` | `{ password }` → `{ token }` |
+| `GET` | `/api/admin/stats` · `/api/admin/orders` · `/api/admin/feedback` | данные для админки (Bearer token) |
+| `POST` | `/api/admin/orders` | видео в один клик |
+| `POST` | `/api/admin/orders/:id/generate` · `/mark-paid` | действия с заказом |
+| `DELETE` | `/api/admin/orders/:id` | удалить заказ и видео |
 
-Next проксирует `/api/*` и `/media/*` в Express (`next.config.mjs`), поэтому в браузере всё на одном домене.
+## Дизайн
 
-## Фронтенд-эффекты
+Тёмная тема «Aurora Night»: северное сияние и зерно на фоне, стеклянные карточки,
+плавающее меню-«таблетка», макет видео с 3D-наклоном за курсором, «стопка» карточек
+в разделе «Как это работает», bento-сетка преимуществ, карточка тарифа с бегущей
+градиентной рамкой, бесконечные ленты отзывов, магнитные кнопки.
+Плавный скролл — Lenis (на нём построен locomotive-scroll v5), анимации — framer-motion,
+карусель — Embla.
 
-- **Lenis** — инерционный скролл (на нём же построен locomotive-scroll v5).
-- **framer-motion** — `Parallax speed={…}` (аналог `data-scroll-speed`), `Reveal` (аналог `is-inview`),
-  построчное появление заголовков, бегущая строка, скорость которой зависит от скролла, полоса прогресса.
-- **Embla Carousel** — карусели примеров и отзывов (свайп, автоплей, точки, стрелки).
-- Снег на canvas, параллакс-слои в hero (луна, холмы).
-- **react-icons** — Instagram, TikTok, e-mail (ссылки меняются в `apps/web/lib/content.js`).
-- Учтён `prefers-reduced-motion`.
+## Перед продом
 
-Тексты, тарифы, отзывы и соцсети — в `apps/web/lib/content.js`.
-
-## Что добавить перед продом
-
-- Оплату: создавать заказ со статусом `awaiting_payment`, переводить в `pending` из вебхука платёжки
-  (место помечено комментарием в `routes/orders.js`; не забудьте добавить статус в CHECK в миграции).
-- Письмо родителю, когда видео готово (там же, где `status = 'ready'` в воркере).
-- Хранение роликов в S3/R2 вместо локальной папки `media/`.
+- Сменить `ADMIN_PASSWORD`, задать `ADMIN_SECRET`.
+- Подключить реальную оплату (`PAYMENT_PROVIDER=stripe` или местный эквайринг).
+- Письмо родителю, когда видео готово (место — в воркере, где `status = 'ready'`).
+- Хранить ролики в S3/R2 вместо папки `media/`.

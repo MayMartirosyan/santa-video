@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /** Универсальная карусель на Embla: drag/свайп, автоплей, стрелки и точки */
 export default function Carousel({ children, autoplay = 4500, className = '', slideClass = 'carousel__slide' }) {
@@ -11,6 +12,7 @@ export default function Carousel({ children, autoplay = 4500, className = '', sl
     { loop: true, align: 'start', dragFree: false },
     autoplay ? [Autoplay({ delay: autoplay, stopOnInteraction: false, stopOnMouseEnter: true })] : []
   );
+  const { t } = useI18n();
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState([]);
 
@@ -44,17 +46,17 @@ export default function Carousel({ children, autoplay = 4500, className = '', sl
           {snaps.map((_, i) => (
             <button
               key={i}
-              aria-label={`Слайд ${i + 1}`}
+              aria-label={`${t.common.slide} ${i + 1}`}
               className={`carousel__dot ${i === selected ? 'is-active' : ''}`}
               onClick={() => embla?.scrollTo(i)}
             />
           ))}
         </div>
         <div className="carousel__arrows">
-          <button aria-label="Назад" onClick={() => embla?.scrollPrev()}>
+          <button aria-label={t.common.prev} onClick={() => embla?.scrollPrev()}>
             <FiArrowLeft />
           </button>
-          <button aria-label="Вперёд" onClick={() => embla?.scrollNext()}>
+          <button aria-label={t.common.next} onClick={() => embla?.scrollNext()}>
             <FiArrowRight />
           </button>
         </div>
