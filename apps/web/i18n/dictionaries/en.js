@@ -3,6 +3,14 @@ const en = {
     title: 'SantaVideo — a personal video message from Santa',
     description: 'Santa greets your child by name, remembers their achievements and promises to grant a wish. A personal page for every child.',
   },
+  seo: {
+    title: 'Personalized Video from Santa with Your Child’s Name — SantaVideo',
+    description: 'A personal video where Santa calls your child by name, praises this year’s achievements and promises a gift. In English, Armenian or Russian — ready in 1 hour.',
+    keywords: ['personalized video from Santa', 'Santa video message with name', 'custom Santa video', 'video from Santa for kids', 'Christmas video for child', 'personalized Santa greeting'],
+    ogAlt: 'Santa will call your child by name — SantaVideo',
+    product: 'Personalized video message from Santa',
+    skip: 'Skip to content',
+  },
   brand: 'Santa',
   nav: { how: 'How it works', features: 'Why us', examples: 'Examples', pricing: 'Pricing', faq: 'FAQ', contact: 'Contact', order: 'Order' },
   hero: {

@@ -27,11 +27,23 @@ app.use(cors({ origin: process.env.WEB_ORIGIN || 'http://localhost:3000' }));
 app.post('/api/payments/stripe/webhook', ...stripeWebhook);
 
 app.use(express.json({ limit: '100kb' }));
+app.use('/api', (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex');
+  next();
+});
 
 const writeLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 });
 
 // Готовые ролики и постеры
-app.use('/media', express.static(mediaDir, { maxAge: '7d', fallthrough: false }));
+// Видео детей не должны попадать в поиск
+app.use(
+  '/media',
+  express.static(mediaDir, {
+    maxAge: '7d',
+    fallthrough: false,
+    setHeaders: (res) => res.setHeader('X-Robots-Tag', 'noindex, nofollow, noimageindex'),
+  })
+);
 
 app.get('/api/health', async (_req, res) => {
   try {

@@ -5,6 +5,11 @@ import MockCheckout from './MockCheckout';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+  title: 'Checkout',
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+};
+
 /**
  * Тестовая страница оплаты (PAYMENT_PROVIDER=mock).
  * С настоящим провайдером (Stripe и т.п.) пользователь сюда не попадает —

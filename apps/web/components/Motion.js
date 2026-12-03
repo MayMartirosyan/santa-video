@@ -78,8 +78,8 @@ export function ScrollMarquee({ items, direction = 1, className = '' }) {
     <div ref={ref} className={`marquee ${className}`}>
       <motion.div className="marquee__track" style={{ x }}>
         {row.map((t, i) => (
-          <span key={i} className="marquee__item">
-            {t} <span className="marquee__star">✦</span>
+          <span key={i} className="marquee__item" aria-hidden={i >= items.length ? 'true' : undefined}>
+            {t} <span className="marquee__star" aria-hidden="true">✦</span>
           </span>
         ))}
       </motion.div>
@@ -158,8 +158,15 @@ export function Counter({ value, suffix = '', locale = 'ru' }) {
   const intl = { hy: 'hy-AM', ru: 'ru-RU', en: 'en-US' }[locale];
   return (
     <span ref={ref}>
-      {display.toLocaleString(intl)}
-      {suffix}
+      <span aria-hidden="true">
+        {display.toLocaleString(intl)}
+        {suffix}
+      </span>
+      {/* настоящее значение — для поисковиков и скринридеров (анимированное начинается с 0) */}
+      <span className="sr-only">
+        {value.toLocaleString(intl)}
+        {suffix}
+      </span>
     </span>
   );
 }

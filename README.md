@@ -125,6 +125,39 @@ npm run dev          # API :4000 + сайт :3000
 | `POST` | `/api/admin/orders/:id/generate` · `/mark-paid` | действия с заказом |
 | `DELETE` | `/api/admin/orders/:id` | удалить заказ и видео |
 
+## SEO
+
+Что уже настроено:
+
+- **Мета-теги на 3 языках**: свои title/description/keywords для `/hy`, `/ru`, `/en`
+  (`seo` в словарях `i18n/dictionaries/*.js`).
+- **hreflang + canonical**: каждая языковая версия ссылается на остальные и на `x-default`.
+- **`/sitemap.xml`** с языковыми альтернативами и **`/robots.txt`** (закрыты `/admin`, `/api/`,
+  `/media/`, страницы оплаты).
+- **Структурированные данные (JSON-LD)**: Organization, WebSite, WebPage, Product с ценами
+  в валюте языка (AggregateOffer), FAQPage.
+- **Open Graph и Twitter Card**: картинка 1200×630 на каждом языке (`public/og/*.jpg`) —
+  красивое превью ссылки в Telegram, WhatsApp, Facebook. У страниц заказа превью — кадр из видео ребёнка.
+- **Приватность детей**: страницы заказов, оплата и сами видео — `noindex`
+  (meta-тег + заголовок `X-Robots-Tag`), в sitemap не попадают.
+- **Иконки и PWA-манифест**: favicon (SVG + ICO), apple-touch-icon, `manifest.webmanifest`.
+- **Core Web Vitals**: первый экран появляется на чистом CSS, без ожидания JavaScript (быстрый LCP);
+  шрифты через `next/font` с `display: swap`; один `h1` на страницу, остальные заголовки — `h2/h3`.
+- **Доступность**: skip-link, видимый фокус, дубли бегущих строк скрыты от скринридеров,
+  счётчики дублируются текстом для поисковиков.
+
+После деплоя:
+
+1. Укажите боевой домен в `NEXT_PUBLIC_SITE_URL`.
+2. Добавьте сайт в [Google Search Console](https://search.google.com/search-console) и
+   [Яндекс Вебмастер](https://webmaster.yandex.ru), вставьте коды в `GOOGLE_SITE_VERIFICATION`
+   и `YANDEX_VERIFICATION`, отправьте `https://ваш-домен/sitemap.xml`.
+3. Проверьте разметку в [Rich Results Test](https://search.google.com/test/rich-results)
+   и превью ссылки в [opengraph.xyz](https://www.opengraph.xyz).
+4. **Замените примеры отзывов и цифры** («12 000+ видео», «4.9») на реальные — сейчас это
+   демо-тексты. Разметку отзывов (Review / AggregateRating) добавляйте только для настоящих
+   отзывов клиентов: за выдуманные Google снимает расширенные сниппеты.
+
 ## Дизайн
 
 Тёмная тема «Aurora Night»: северное сияние и зерно на фоне, стеклянные карточки,

@@ -12,13 +12,19 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
   const { slug, locale } = await params;
   const t = getDictionary(locale);
+  // личные страницы детей — не индексируем (ссылка при этом нормально выглядит в мессенджерах)
+  const robots = { index: false, follow: false, googleBot: { index: false, follow: false } };
   const order = await getOrder(slug).catch(() => null);
-  if (!order) return { title: t.orderPage.notFound };
+  if (!order) return { title: t.orderPage.notFound, robots };
   const title = fmt(t.orderPage.shareText, { name: order.childName });
+  const images = order.posterUrl ? [{ url: order.posterUrl, width: 1280, height: 720, alt: title }] : [`/og/${locale}.jpg`];
   return {
-    title,
-    openGraph: { title, images: order.posterUrl ? [order.posterUrl] : [] },
-    robots: { index: false },
+    title: { absolute: title },
+    description: t.seo.description,
+    robots,
+    alternates: { canonical: `/${locale}/orders/${slug}` },
+    openGraph: { title, description: t.seo.description, url: `/${locale}/orders/${slug}`, images, type: 'video.other' },
+    twitter: { title, images: images.map((i) => (typeof i === 'string' ? i : i.url)) },
   };
 }
 

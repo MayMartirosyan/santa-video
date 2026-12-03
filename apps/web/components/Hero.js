@@ -32,7 +32,7 @@ function VideoMockup() {
           <span>HD · 1080p</span>
         </div>
         <div className="mock__santa" aria-hidden="true">🎅</div>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={name}
             className="mock__hello"
@@ -52,15 +52,9 @@ function VideoMockup() {
         <span className="mock__lock">🔒</span> santavideo.am/orders/<b>{orderSlugBase(name)}</b>
       </div>
       {t.hero.chips.map((c, k) => (
-        <motion.span
-          key={c}
-          className={`chip chip--${k}`}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1.2 + k * 0.15, duration: 0.6, ease: EASE }}
-        >
+        <span key={c} className={`chip chip--${k} anim-pop`} style={{ animationDelay: `${0.9 + k * 0.15}s` }}>
           {c}
-        </motion.span>
+        </span>
       ))}
     </Tilt>
   );
@@ -78,57 +72,38 @@ export default function Hero() {
     <section ref={ref} className="hero">
       <div className="container hero__grid">
         <motion.div className="hero__text" style={{ y: textY, opacity: fade }}>
-          <motion.span
-            className="badge"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.8, ease: EASE }}
-          >
+          {/* Появление первого экрана — на CSS: текст виден сразу, без ожидания JS (лучше LCP) */}
+          <span className="badge anim-fade" style={{ animationDelay: '0.05s' }}>
             <i className="badge__dot" /> {t.hero.badge}
-          </motion.span>
+          </span>
 
           <h1 className="hero__title">
             {t.hero.title.map((line, k) => (
               <span key={k} className="hero__line">
-                <motion.span
-                  initial={{ y: '110%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ delay: 0.2 + k * 0.1, duration: 1.1, ease: EASE }}
-                  className={k === 2 ? 'gradient-text' : undefined}
-                >
-                  {line}
-                </motion.span>
+                <span className="anim-rise" style={{ animationDelay: `${0.1 + k * 0.09}s` }}>
+                  {k === 2 ? <span className="gradient-text">{line}</span> : line}
+                </span>{' '}
               </span>
             ))}
           </h1>
 
-          <motion.p
-            className="hero__lead"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8, duration: 1 }}
-          >
+          <p className="hero__lead anim-fade" style={{ animationDelay: '0.45s' }}>
             {t.hero.lead}
-          </motion.p>
+          </p>
 
-          <motion.div
-            className="hero__actions"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 0.8, ease: EASE }}
-          >
+          <div className="hero__actions anim-fade" style={{ animationDelay: '0.6s' }}>
             <Magnetic>
               <ScrollLink href="#order" className="btn btn--lg">
-                {t.hero.cta} <FiArrowDownRight />
+                {t.hero.cta} <FiArrowDownRight aria-hidden="true" />
               </ScrollLink>
             </Magnetic>
             <ScrollLink href="#how" className="btn btn--ghost btn--lg">
               {t.hero.secondary}
             </ScrollLink>
-          </motion.div>
+          </div>
 
-          <motion.div className="hero__rating" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3 }}>
-            <div className="avatars">
+          <div className="hero__rating anim-fade" style={{ animationDelay: '0.8s' }}>
+            <div className="avatars" aria-hidden="true">
               {['🧒', '👧', '👦', '👶'].map((a) => (
                 <span key={a}>{a}</span>
               ))}
@@ -142,17 +117,13 @@ export default function Hero() {
               </div>
               <small>{t.hero.rating}</small>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
 
-        <motion.div
-          className="hero__visual"
-          style={{ y: mockY }}
-          initial={{ opacity: 0, scale: 0.92, rotate: 3 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ delay: 0.3, duration: 1.4, ease: EASE }}
-        >
-          <VideoMockup />
+        <motion.div className="hero__visual" style={{ y: mockY }}>
+          <div className="anim-pop" style={{ animationDelay: '0.2s' }}>
+            <VideoMockup />
+          </div>
         </motion.div>
       </div>
     </section>

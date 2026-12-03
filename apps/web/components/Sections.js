@@ -198,8 +198,8 @@ export function Reviews() {
           <div key={r} className={`reviews__row ${r ? 'reviews__row--reverse' : ''}`}>
             <div className="reviews__track">
               {[...row, ...row, ...row].map((rev, i) => (
-                <blockquote key={i} className="review">
-                  <div className="review__stars">★★★★★</div>
+                <blockquote key={i} className="review" aria-hidden={i >= row.length ? 'true' : undefined}>
+                  <div className="review__stars" aria-hidden="true">★★★★★</div>
                   <p>{rev.text}</p>
                   <cite>{rev.author}</cite>
                 </blockquote>
