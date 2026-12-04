@@ -1,8 +1,19 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 export const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
 export const FFPROBE = process.env.FFPROBE_PATH || 'ffprobe';
-export const FONT = process.env.FONT_PATH || '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
+// Шрифт с кириллицей и армянским: из .env или первый найденный (Linux / macOS)
+const FONT_CANDIDATES = [
+  '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', // Linux (Ubuntu/Debian)
+  '/System/Library/Fonts/Supplemental/Arial Unicode.ttf', // macOS
+  '/Library/Fonts/Arial Unicode.ttf', // macOS (старые версии)
+  '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf', // Linux (Fedora/Alpine)
+];
+export const FONT = (process.env.FONT_PATH && existsSync(process.env.FONT_PATH) && process.env.FONT_PATH) ||
+  FONT_CANDIDATES.find((f) => existsSync(f)) ||
+  process.env.FONT_PATH ||
+  FONT_CANDIDATES[0];
 
 function exec(bin, args) {
   return new Promise((resolve, reject) => {

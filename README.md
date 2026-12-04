@@ -116,7 +116,26 @@ npm run dev          # API :4000 + сайт :3000
 Длина: «Классика» ≈ 1 мин, «Волшебство» ≈ 1,5 мин, «Чудо» ≈ 2 мин.
 Себестоимость при Fabric 480p: ≈ $5–9 за ролик (+ копейки за голос).
 
-### Запуск по шагам
+### Бесплатный тест на Mac ($0)
+
+Голос Microsoft Edge (армянский Hayk, русский Dmitry, английский Guy) + фото Деда Мороза
+с медленным наездом камеры. Губы не двигаются — это проверка всего процесса без затрат.
+
+```bash
+brew install ffmpeg pipx && pipx ensurepath && pipx install edge-tts   # один раз
+# положите портрет Деда Мороза в apps/api/assets/santa.jpg
+npm run video:test -- --name Արսեն --locale hy --age 6 --wishes "փոքրիկ շնիկ"
+npm run video:test -- --name Арсен --locale ru --plan premium
+```
+
+Где взять фото бесплатно: бесплатные генераторы картинок (Gemini, ChatGPT, Microsoft Designer)
+по описанию из `apps/api/scripts/generate-santa-image.js`, или стоки с бесплатной лицензией (Pexels, Unsplash).
+Для режима `ai` (оживление) используйте сгенерированное лицо, а не фото реального человека.
+
+Голос Edge — неофициальный бесплатный сервис: для тестов отлично, для продажи переключитесь
+на ElevenLabs (`TTS_PROVIDER=elevenlabs`, тариф Starter даёт коммерческую лицензию).
+
+### Запуск по шагам (говорящий Дед Мороз)
 
 1. **Ключи** в `apps/api/.env`:
    - `ELEVENLABS_API_KEY` — [elevenlabs.io](https://elevenlabs.io) → Settings → API Keys
@@ -140,7 +159,7 @@ npm run dev          # API :4000 + сайт :3000
    В админке у каждого заказа видно режим, длину и **текст речи**.
 
 Без ключей система не ломается: `VIDEO_MODE=auto` выбирает лучший доступный режим
-(`ai` → `voice` → `titles`).
+(`ai` → `voice` → `titles`), а `TTS_PROVIDER=auto` — ElevenLabs или бесплатный edge-tts.
 
 ## API
 

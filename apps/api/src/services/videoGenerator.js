@@ -17,7 +17,7 @@ import { probeDuration } from './video/ffmpeg.js';
  *            говорит этим голосом (fal.ai: VEED Fabric) → монтаж со снегом и музыкой.
  *            Нужны ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, FAL_KEY и фото assets/santa.jpg.
  *   voice  — то же, но без оживления: фото с медленным наездом камеры + голос.
- *            Дёшево — удобно, чтобы сначала подобрать голос. Нужны ключи ElevenLabs и фото.
+ *            Может быть полностью БЕСПЛАТНЫМ: голос Microsoft Edge (pipx install edge-tts) + фото.
  *   titles — титры на снежном фоне, без внешних сервисов (запасной режим).
  *   auto   — (по умолчанию) самый лучший режим из доступных.
  */
@@ -34,8 +34,8 @@ export function resolveMode() {
   if (wanted === 'auto') return can.ai ? 'ai' : can.voice ? 'voice' : 'titles';
   if (!can[wanted]) {
     const need = {
-      ai: 'ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, FAL_KEY и фото Деда Мороза (SANTA_IMAGE)',
-      voice: 'ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID и фото Деда Мороза (SANTA_IMAGE)',
+      ai: 'озвучка (edge-tts или ElevenLabs), FAL_KEY и фото Деда Мороза (SANTA_IMAGE)',
+      voice: 'озвучка (бесплатно: pipx install edge-tts, или ключи ElevenLabs) и фото Деда Мороза (SANTA_IMAGE)',
     }[wanted];
     throw new Error(`VIDEO_MODE=${wanted}: не хватает настроек — ${need || 'неизвестный режим'}`);
   }
@@ -62,9 +62,9 @@ export async function generateVideo(order, outDir, { log = (m) => console.log(` 
 
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'santa-job-'));
   try {
-    const voicePath = await synthesize(script.text, path.join(tmp, 'voice.mp3'));
+    const { path: voicePath, provider } = await synthesize(script.text, path.join(tmp, 'voice.mp3'), order.locale);
     const voiceDuration = await probeDuration(voicePath);
-    log(`voice: ${voiceDuration.toFixed(1)} s`);
+    log(`voice: ${provider}, ${voiceDuration.toFixed(1)} s`);
 
     let mainPath = santaImagePath();
     let mainIsImage = true;
