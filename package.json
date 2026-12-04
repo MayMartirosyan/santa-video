@@ -14,7 +14,9 @@
     "db:up": "docker compose up -d postgres",
     "db:migrate": "npm run migrate -w @santa/api",
     "build": "npm run build -w @santa/web",
-    "start": "concurrently -n api,web \"npm run start -w @santa/api\" \"npm run start -w @santa/web\""
+    "start": "concurrently -n api,web \"npm run start -w @santa/api\" \"npm run start -w @santa/web\"",
+    "video:test": "npm run video:test -w @santa/api --",
+    "santa:image": "npm run santa:image -w @santa/api --"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

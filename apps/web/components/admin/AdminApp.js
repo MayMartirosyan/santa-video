@@ -18,6 +18,7 @@ const STATUS = {
   failed: { label: 'Ошибка', cls: 'red' },
 };
 const FLAGS = { hy: '🇦🇲', ru: '🇷🇺', en: '🇬🇧' };
+const MODES = { ai: 'ИИ-видео', voice: 'Голос + фото', titles: 'Титры' };
 const PLAN_NAMES = { classic: 'Классика', magic: 'Волшебство', premium: 'Чудо' };
 
 /* ---------------- API ---------------- */
@@ -212,7 +213,19 @@ function OrderRow({ o, api, reload, flash }) {
         <span className={`pill pill--${st.cls}`}>
           {o.status === 'processing' && <FiRefreshCw className="spin" />} {st.label}
         </span>
+        {o.video_mode && (
+          <div className="tiny muted">
+            {MODES[o.video_mode] || o.video_mode}
+            {o.video_duration ? ` · ${Math.round(o.video_duration)} с` : ''}
+          </div>
+        )}
         {o.error && <div className="tiny err" title={o.error}>{o.error.slice(0, 60)}…</div>}
+        {o.script && (
+          <details className="script">
+            <summary>Текст речи</summary>
+            <p>{o.script}</p>
+          </details>
+        )}
       </td>
       <td>
         <div className="actions">

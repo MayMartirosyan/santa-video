@@ -72,9 +72,9 @@ const en = {
     badge: 'Most popular',
     choose: 'Choose',
     plans: {
-      classic: { name: 'Classic', features: ['1–2 minute video', 'Called by name', 'Personal page', 'Ready in 24 hours'] },
-      magic: { name: 'Magic', features: ['Everything in Classic', 'Mentions achievements', 'Wish promise', 'Ready in 1 hour'] },
-      premium: { name: 'Miracle', features: ['Everything in Magic', 'Videos for siblings', 'Letter from Santa', 'Priority queue'] },
+      classic: { name: 'Classic', features: ['About 1 minute video', 'Called by name', 'Personal page', 'Ready in 24 hours'] },
+      magic: { name: 'Magic', features: ['About 1.5 minute video', 'Everything in Classic', 'Mentions achievements', 'Mentions their wish', 'Ready in 1 hour'] },
+      premium: { name: 'Miracle', features: ['About 2 minute video', 'Everything in Magic', 'Wishes for the new year', 'A New Year’s secret from Santa', 'Priority queue'] },
     },
   },
   reviews: {

@@ -102,12 +102,45 @@ npm run dev          # API :4000 + сайт :3000
   `TEXTS` в `apps/api/src/services/videoGenerator.js`.
 - Шрифты: Unbounded + Manrope (латиница/кириллица) и Noto Sans Armenian для армянских букв.
 
-## Видео
+## Видео: говорящий Дед Мороз на ИИ
 
-Положите свой ролик с Дедом Морозом в `apps/api/assets/template.mp4` — титры с именем
-наложатся на него. Без шаблона ffmpeg рисует ночное небо со снегом.
-Чтобы подключить AI-аватар/озвучку имени (HeyGen, D-ID, ElevenLabs…), замените
-`generateVideo()` — остальной код менять не нужно.
+Как делается ролик (`apps/api/src/services/videoGenerator.js`):
+
+```
+данные заказа ──▶ 1. текст речи         шаблоны на hy/ru/en (+ Claude шлифует, если есть ключ)
+              ──▶ 2. голос               ElevenLabs eleven_v3 — один «дедушкин» голос на 3 языка
+              ──▶ 3. оживление фото      fal.ai → VEED Fabric: портрет говорит этим голосом
+              ──▶ 4. монтаж              заставка с именем → Дед Мороз → снег, плашка, музыка
+```
+
+Длина: «Классика» ≈ 1 мин, «Волшебство» ≈ 1,5 мин, «Чудо» ≈ 2 мин.
+Себестоимость при Fabric 480p: ≈ $5–9 за ролик (+ копейки за голос).
+
+### Запуск по шагам
+
+1. **Ключи** в `apps/api/.env`:
+   - `ELEVENLABS_API_KEY` — [elevenlabs.io](https://elevenlabs.io) → Settings → API Keys
+   - `ELEVENLABS_VOICE_ID` — голос Деда Мороза. В Voice Library найдите тёплый пожилой мужской голос
+     или создайте в **Voice Design** по описанию: *«warm, deep, kind elderly man, slightly raspy, jolly grandfather»*.
+     Один голос говорит на всех трёх языках.
+   - `FAL_KEY` — [fal.ai](https://fal.ai) → Dashboard → Keys
+   - *(необязательно)* `ANTHROPIC_API_KEY` — чтобы Claude делал речь ещё естественнее
+2. **Лицо Деда Мороза**: `npm run santa:image` → 4 варианта в `apps/api/assets/santa-options/` →
+   лучший скопируйте в `apps/api/assets/santa.jpg`.
+3. **Тест без сайта и базы**:
+   ```bash
+   npm run video:test -- --name Арсен --locale ru --age 6 \
+     --achievements "научился кататься на велосипеде" --wishes "большой конструктор"
+   npm run video:test -- --name Մարիամ --locale hy --plan premium
+   npm run video:test -- --name Emma --locale en --mode voice   # сначала дёшево подобрать голос
+   npm run video:test -- --name Арсен --script-only              # только текст речи, бесплатно
+   ```
+   Видео появится в `apps/api/media/_test/…/video.mp4`.
+4. Дальше всё работает само: заказы с сайта и кнопка «Сделать видео» в админке используют тот же процесс.
+   В админке у каждого заказа видно режим, длину и **текст речи**.
+
+Без ключей система не ломается: `VIDEO_MODE=auto` выбирает лучший доступный режим
+(`ai` → `voice` → `titles`).
 
 ## API
 

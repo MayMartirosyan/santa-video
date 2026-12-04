@@ -110,6 +110,12 @@ tbody tr:hover { background: rgba(255, 255, 255, .02); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* текст речи в таблице */
+.script { margin-top: 6px; font-size: 12px; }
+.script summary { cursor: pointer; color: var(--blue); list-style: none; }
+.script summary::-webkit-details-marker { display: none; }
+.script p { margin: 8px 0 0; padding: 10px 12px; max-width: 420px; max-height: 220px; overflow: auto; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); line-height: 1.55; white-space: pre-wrap; }
+
 /* feedback */
 .feedback { padding: 12px 22px 22px; display: grid; gap: 10px; }
 .feedback__item { padding: 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }

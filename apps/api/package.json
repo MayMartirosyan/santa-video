@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
-    "migrate": "node --env-file-if-exists=.env scripts/migrate.js"
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "video:test": "node --env-file-if-exists=.env scripts/test-video.js",
+    "santa:image": "node --env-file-if-exists=.env scripts/generate-santa-image.js"
   },
   "dependencies": {
     "@santa/shared": "*",
